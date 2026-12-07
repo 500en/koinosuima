@@ -416,9 +416,12 @@ setHero(0);resize();
   stop(){
    want=false;clearInterval(fade);
    if(a.paused)return;
+   /* Safariはvolumeが変更不可のため、音量ではなく経過時間で確実に停止する */
+   const t0=Date.now(),D=450;
    fade=setInterval(()=>{
-    if(a.volume>.06)a.volume=Math.max(0,a.volume-.06);
-    else{clearInterval(fade);a.pause();a.volume=VOL}},50)}
+    const k=(Date.now()-t0)/D;
+    if(k<1){try{a.volume=Math.max(0,VOL*(1-k))}catch(e){}}
+    else{clearInterval(fade);a.pause();try{a.volume=VOL}catch(e){}}},50)}
  };
  /* 自動再生が拒否された場合、次のタップで再試行 */
  document.addEventListener('pointerdown',()=>{if(want&&a.paused)tryPlay()},true);
@@ -452,9 +455,11 @@ setHero(0);resize();
  function stop(){
   want=false;render();clearInterval(fade);
   if(a.paused)return;
+  const t0=Date.now(),D=450;
   fade=setInterval(()=>{
-   if(a.volume>.06)a.volume=Math.max(0,a.volume-.06);
-   else{clearInterval(fade);a.pause();try{a.currentTime=0}catch(e){}a.volume=VOL}},40)}
+   const k=(Date.now()-t0)/D;
+   if(k<1){try{a.volume=Math.max(0,VOL*(1-k))}catch(e){}}
+   else{clearInterval(fade);a.pause();try{a.currentTime=0}catch(e){}try{a.volume=VOL}catch(e){}}},40)}
  window.TitleBGM={play,stop};
  btn.onclick=()=>{
   if(want){stop();return}
